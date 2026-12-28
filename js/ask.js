@@ -1,4 +1,6 @@
-/* 선생님께 묻기. 공개 사이트는 중계 서버(Q.chat.url)로, 개인용은 claude.ai 의 sample 로 답을 받는다. */
+/* 선생님께 묻기. 세 가지 길이 있다.
+   개인용: claude.ai 의 sample 로 여기서 답한다. 중계 서버 주소(Q.chat.url)가 있으면: 그 서버로 여기서 답한다.
+   둘 다 없으면: 질문을 정리해 방문자의 Claude 를 새 탭에서 연다. */
 const Ask = (() => {
   const KEY = 'sjk-ask', ERR = {
     person: '오늘 물어볼 수 있는 횟수를 다 썼습니다. 내일 다시 만나요.', budget: '오늘 선생님이 답할 수 있는 양이 다 찼습니다. 내일 다시 물어봐 주세요. 그동안 교과서를 보셔도 좋습니다.',
@@ -6,7 +8,7 @@ const Ask = (() => {
   let sample = null, log = [], box = null, ctl = null, opener = null;
   try { log = JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { log = []; }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(log)); } catch { /* 저장이 막힌 브라우저 */ } };
-  const ready = () => !!(sample || Q.chat?.url);
+  const away = () => !(sample || Q.chat?.url);
   const lesson = () => Q.get(location.hash.slice(1).replace(/^book\//, ''));
 
   /* 답은 모두 글자로 다루고, 정해 둔 꼴만 모양을 입힌다 */
@@ -42,6 +44,19 @@ const Ask = (() => {
     c.scrollTop = log.length ? c.scrollHeight : 0;
     box.querySelector('.new').hidden = !log.length;
   }
+  /* 방문자의 Claude 열기. 주소로 질문이 넘어가지 않는 때를 위해 복사도 해 둔다 */
+  function copy(t) {
+    const a = document.createElement('textarea'), f = document.activeElement; a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* 아래에서 다시 시도 */ } a.remove(); f?.focus?.({ preventScroll: true });
+    if (!ok) navigator.clipboard?.writeText(t).catch(() => {}); return ok;
+  }
+  function leave(q) {
+    q = q.trim(); if (!q) return; const t = Teacher.brief(lesson(), q), e = encodeURIComponent(t), url = 'https://claude.ai/new' + (e.length < 9000 ? '?q=' + e : '');
+    copy(t); const inp = box.querySelector('textarea'); inp.value = ''; size(inp);
+    const c = box.querySelector('.talk'); c.innerHTML = `<div class="me">${esc(q)}</div><div class="te"><h4>새 탭에서 Claude를 열었습니다</h4><ol><li>처음이면 로그인하세요. 무료 계정도 됩니다.</li><li>질문이 채워져 있으면 보내기를 누르세요.</li><li>비어 있으면 붙여 넣고(Ctrl+V, 휴대폰은 길게 누르기) 보내세요. 질문을 이미 복사해 두었습니다.</li></ol><div class="picks"><a class="btn" target="_blank" rel="noopener">Claude 다시 열기</a><button type="button" class="chip cp">질문 다시 복사하기</button></div><details><summary>함께 보내는 글 보기</summary><pre tabindex="0"></pre></details></div>`;
+    c.querySelector('a').href = url; c.querySelector('pre').textContent = t; c.querySelector('.cp').onclick = () => { copy(t); say('복사했습니다.'); }; c.scrollTop = 0; box.querySelector('.new').hidden = false;
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click();
+  }
   const say = t => { box.querySelector('[role=status]').textContent = t; };
   const lock = on => { box.querySelector('.go').textContent = on ? '멈추기' : '묻기'; box.dataset.busy = on ? '1' : ''; };
 
@@ -64,6 +79,7 @@ const Ask = (() => {
   }
 
   async function ask(q) {
+    if (away()) return leave(q);
     q = q.trim(); if (!q || ctl) return; const inp = box.querySelector('textarea'); inp.value = ''; size(inp);
     const a = { role: 'assistant', content: '' }; log.push({ role: 'user', content: q });
     /* 오래된 대화부터 덜어 낸다. 늘 학생의 말로 시작한다 */
@@ -84,13 +100,13 @@ const Ask = (() => {
   function build() {
     box = document.createElement('section'); box.className = 'askbox'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '선생님께 묻기');
     box.innerHTML = `<div class="ahead"><h2>선생님께 묻기</h2><button type="button" class="ghost new" hidden>새 대화</button><button type="button" class="ghost x">닫기</button></div><div class="talk" tabindex="0" aria-label="대화"></div><p role="status"></p>
-      <form><textarea rows="1" maxlength="2000" aria-label="질문" placeholder="예: 공분산이 뭐예요?"></textarea><button class="go">묻기</button></form><p class="fine">AI(Claude)가 답하며 틀릴 수 있습니다. 질문은 답을 만들기 위해 Anthropic에 전달되니 개인정보는 적지 마세요. 투자 권유가 아닙니다.</p>`;
+      <form><textarea rows="1" maxlength="2000" aria-label="질문" placeholder="예: 공분산이 뭐예요?"></textarea><button class="go">묻기</button></form><p class="fine">${away() ? '질문을 정리해 claude.ai를 새 탭에서 엽니다. 로그인이 필요하며 답은 본인 계정에서 받습니다. 이 사이트는 질문을 저장하지 않습니다. AI는 틀릴 수 있고, 투자 권유가 아닙니다.' : 'AI(Claude)가 답하며 틀릴 수 있습니다. 질문은 답을 만들기 위해 Anthropic에 전달되니 개인정보는 적지 마세요. 투자 권유가 아닙니다.'}</p>`;
     const fab = document.createElement('button'); fab.type = 'button'; fab.className = 'fab'; fab.textContent = '선생님께 묻기'; fab.onclick = () => open(); document.body.append(fab, box);
     const f = box.querySelector('form'), t = box.querySelector('textarea');
     f.onsubmit = e => { e.preventDefault(); if (ctl) ctl.abort(); else ask(t.value); };
     t.oninput = () => size(t); t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); if (!ctl) ask(t.value); } };
     box.querySelector('.x').onclick = close; box.querySelector('.new').onclick = () => { ctl?.abort(); log = []; save(); draw(); say(''); t.focus(); };
-    box.querySelector('.talk').onclick = e => { const b = e.target.closest('.picks button'); if (b) ask(b.textContent); if (e.target.closest('a[href^="#"]') && innerWidth < 900) close(); };
+    box.querySelector('.talk').onclick = e => { const b = e.target.closest('.picks button:not(.cp)'); if (b) ask(b.textContent); if (e.target.closest('a[href^="#"]') && innerWidth < 900) close(); };
     box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') close(); };
     addEventListener('hashchange', () => { if (!box.hidden && !log.length) draw(); });
   }
@@ -100,10 +116,10 @@ const Ask = (() => {
   /* 홈과 수업 화면에 비워 둔 자리를 채운다 */
   const fill = () => document.querySelectorAll('[data-ask]:empty').forEach(d => {
     const home = d.dataset.ask === 'home';
-    d.innerHTML = `<section class="band${home ? '' : ' tint'}"><div class="wrap askband"><h2>${home ? '무엇이든 선생님께 물어보세요' : '막히면 선생님께 물어보세요'}</h2><p>${home ? '기초 질문도, 어려운 질문도 좋습니다. AI 선생님이 쉬운 비유와 숫자 예로 차근차근 설명합니다.' : '이 수업의 내용과 코드를 아는 AI 선생님입니다. 오류 메시지를 그대로 붙여도 됩니다.'}</p><form><input type="text" maxlength="2000" aria-label="질문" placeholder="${home ? '예: 이차형식이 뭐예요?' : '예: 이 부분을 더 쉽게 설명해 주세요'}" autocomplete="off"><button>묻기</button></form></div></section>`;
+    d.innerHTML = `<section class="band${home ? '' : ' tint'}"><div class="wrap askband"><h2>${home ? '무엇이든 선생님께 물어보세요' : '막히면 선생님께 물어보세요'}</h2><p>${home ? '기초 질문도, 어려운 질문도 좋습니다. AI 선생님이 쉬운 비유와 숫자 예로 차근차근 설명합니다.' : '이 수업의 내용과 코드를 아는 AI 선생님입니다. 오류 메시지를 그대로 붙여도 됩니다.'}${away() ? ' 질문을 적으면 새 탭에서 Claude가 열립니다. 무료 계정으로도 됩니다.' : ''}</p><form><input type="text" maxlength="2000" aria-label="질문" placeholder="${home ? '예: 이차형식이 뭐예요?' : '예: 이 부분을 더 쉽게 설명해 주세요'}" autocomplete="off"><button>묻기</button></form></div></section>`;
     d.querySelector('form').onsubmit = e => { e.preventDefault(); const i = d.querySelector('input'), q = i.value.trim(); i.value = ''; open(ctl ? '' : q); };
   });
-  function start() { if (box || !ready()) return; build(); fill(); new MutationObserver(fill).observe(document.querySelector('main'), { childList: true }); }
-  addEventListener('DOMContentLoaded', () => { start(); window.claude?.use?.('sample').then(s => { if (s) { sample = s; start(); } }).catch(() => {}); });
+  function start() { if (box) return; build(); fill(); new MutationObserver(fill).observe(document.querySelector('main'), { childList: true }); }
+  addEventListener('DOMContentLoaded', () => { if (Q.chat?.url || !window.claude?.use) return start(); window.claude.use('sample').then(s => { sample = s; }).catch(() => {}).then(start); });
   return { md, open };
 })();

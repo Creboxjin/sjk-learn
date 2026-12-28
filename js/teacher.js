@@ -27,5 +27,13 @@ ${Q.lessons.map(l => `${l.id}: ${l.t}`).join('\n')}`;
 ${f ? '쉬운 설명: ' + strip(f[0]) + '\n작은 예: ' + strip(f[1]) + '\n' : ''}${l.read.map(([h, x]) => h + ': ' + strip(x)).join('\n')}
 ${l.lab ? '실험: ' + strip(l.lab.t) + ' / ' + strip(l.lab.ask) + '\n' : ''}${l.proof ? '유도(' + l.proof.t + '):\n' + l.proof.s.map(s => s.f + ' : ' + strip(s.x)).join('\n') + '\n' : ''}${l.code ? '코드:\n' + l.code.src + '\n' : ''}${l.pencil ? '종이 풀이: ' + strip(l.pencil.q) + ' / 풀이: ' + strip(l.pencil.a) + '\n' : ''}퀴즈:
 ${l.quiz.map(q => '- ' + strip(q.q) + (q.o ? ' 보기: ' + q.o.map(strip).join(' / ') : '') + ' 해설: ' + strip(q.why)).join('\n')}`; };
-  return { system, lesson };
+  /* 방문자의 Claude 로 들고 갈 짧은 글. 주소에 실어야 하므로 길이를 재며 덧붙인다 */
+  const brief = (l, q, room = 7000) => {
+    const f = l && Q.first?.[l.id], easy = f ? strip(f[0]) : l ? l.read.map(([h, x]) => h + ': ' + strip(x)).join('\n') : '';
+    const head = '당신은 대학에서 금융수학을 오래 가르친 친절한 교수님입니다. 저는 고등학교 수학도 많이 잊은 학생입니다. 질문에 바로 답한 뒤 쉬운 비유, 작은 숫자로 끝까지 계산한 예, 정확한 뜻이나 식, 자주 하는 오해의 순서로 자세히 설명해 주세요. 기호는 나올 때마다 읽는 법과 뜻을 풀어 주세요. 모르면 모른다고 하고, 종목은 추천하지 마세요. 끝에 제가 이해했는지 볼 짧은 질문을 하나 해 주세요.';
+    const ask = '\n\n[질문]\n' + q, more = l ? [`\n\n[공부하던 수업] ${l.t}`, easy && '\n' + easy, l.code && '\n\n[수업의 코드]\n' + l.code.src] : [];
+    let t = head; for (const m of more) if (m && encodeURIComponent(t + m + ask).length < room) t += m;
+    return t + ask;
+  };
+  return { system, lesson, brief };
 })();
