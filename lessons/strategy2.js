@@ -67,7 +67,7 @@ const FXC = [[11.5, 2.5], [9, 1.2], [7.5, 3.5], [6, 1.5], [5, .8], [4.5, 2], [4,
 Q.lesson({ id: 'carry', part: 'strategy', added: '2026-12-27', t: '가만히 있어도 받는 돈, 캐리', min: 11, hook: '금리 12%인 통화를 사고 0%인 통화를 팔면 정말 12%를 벌까요?',
   glyph: '<path d="M34 92C90 92 120 70 198 26" fill="none" stroke="var(--b)" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="88" r="9" fill="#ffd23f"/><circle cx="116" cy="72" r="9" fill="#ffd23f"/><circle cx="164" cy="44" r="9" fill="#ffd23f"/>',
   lab: { t: '캐리 바구니를 짜 보세요', ask: '금리가 서로 다른 가상의 통화 13개입니다. 금리가 높은 통화를 사고 낮은 통화를 팝니다. 높은 통화가 얼마나 떨어지면 이자가 다 사라지는지 보세요.',
-    c: [{ id: 'n', t: '사고파는 통화 수 (각각)', min: 1, max: 6, step: 1, v: 3, f: x => x + '개' }, { id: 'd', t: '산 통화의 1년 하락', min: 0, max: 20, step: .5, v: 0, f: x => '−' + num(x, 1) + '%' }, { id: 'k', t: '1년 매매 횟수 (전체 교체)', min: 0, max: 52, step: 1, v: 12, f: x => x + '번' }],
+    c: [{ id: 'n', t: '사고파는 통화 수 (각각)', min: 1, max: 6, step: 1, v: 3, f: x => x + '개' }, { id: 'd', t: '산 통화의 1년 하락', min: 0, max: 20, step: .5, v: 0, f: x => num(-x, 1) + '%' }, { id: 'k', t: '1년 매매 횟수 (전체 교체)', min: 0, max: 52, step: 1, v: 12, f: x => x + '번' }],
     html: '<div data-e="b"></div><div data-e="st"></div>', note: '금리와 비용(0.5~3.5bp)은 만든 값입니다. 금리가 높은 통화일수록 대체로 거래비용도 크게 두었습니다.',
     draw(v, el) { const L = FXC.slice(0, v.n), S = FXC.slice(-v.n), c = mean(L.map(x => x[1])) - mean(S.map(x => x[1])), t = mean([...L, ...S].map(x => x[2])) * 2 * v.k / 100, r = c - v.d - t; bars(el('b'), FXC.map((x, i) => ({ n: x[0], v: x[1], t: num(x[1], 2) + '%', c: i < v.n || i >= 13 - v.n ? 'a' : 'b' })), { lo: -1, hi: 13 });
       stats(el('st'), [['금리차', num(c, 2) + '%'], ['거래비용', '−' + num(t, 2) + '%'], ['남는 수익', sgn(r, 2) + '%', 1]]); return { c, t, r }; },

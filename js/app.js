@@ -63,7 +63,7 @@ const plain = h => { const d = new DOMParser().parseFromString(h, 'text/html'); 
 function lesson(l) {
   const i = order.indexOf(l), nx = order[i + 1], L = l.lab, pre = maths(l), use = (l.use || []).map(id => Q.get(id)).filter(Boolean), links = a => a.map(x => `<a href="#${x.id}">${esc(x.t)}</a>`).join(', ');
   S().last = { id: l.id, t: Date.now() }; Store.save();
-  main.innerHTML = `<section class="band field lhead"><div class="wrap"><a class="back" href="#${fieldOf(l).id}">${esc(fieldOf(l).t)} 수업 모두 보기</a><h1>${esc(l.t)}</h1><p>${esc(l.hook)}</p>${pre.length ? `<p class="rel">바탕이 되는 수학: ${links(pre)}</p>` : ''}${use.length ? `<p class="rel">쓰이는 수업: ${links(use)}</p>` : ''}</div></section>
+  main.innerHTML = `${Scene.head(l, fieldOf(l).c, `<a class="back" href="#${fieldOf(l).id}">${esc(fieldOf(l).t)} 수업 모두 보기</a><h1>${esc(l.t)}</h1><p>${esc(l.hook)}</p>${pre.length ? `<p class="rel">바탕이 되는 수학: ${links(pre)}</p>` : ''}${use.length ? `<p class="rel">쓰이는 수업: ${links(use)}</p>` : ''}`)}
     ${L ? `<section class="band tint"><div class="wrap lab"><div class="top"><h2>${esc(L.t)}</h2><p>${esc(L.ask)}</p></div><div id="stage">${L.html || '<div data-e="fig"></div>'}${L.note ? `<p class="note">${esc(L.note)}</p>` : ''}</div><div><div class="ctl" id="ctl"></div><ul class="mis" id="mis"></ul></div></div></section>` : ''}
     <section class="band"><div class="wrap read">${l.read.map(([h, b]) => `<div><h3>${h}</h3><div>${tx(b, true)}</div></div>`).join('')}</div></section>
     ${l.code ? `<section class="band tint"><div class="wrap"><h2>${esc(l.code.t)}</h2><div class="step"><pre tabindex="0" aria-label="파이썬 코드"><code>${l.code.src.split('\n').map(x => `<span class="ln">${paint(x) || ' '}</span>`).join('')}</code></pre><div><div class="say" id="say" aria-live="polite"></div><div class="row"><button id="pv" class="ghost">이전</button><button id="nt">다음 줄</button><button id="cp" class="ghost">코드 복사</button></div></div></div></div></section>` : ''}
@@ -73,7 +73,7 @@ function lesson(l) {
     <section class="band"><div class="wrap"><h2>스스로 확인하기</h2><div class="qs" id="qs"></div></div></section>
     <section class="band tint" id="ask" hidden><div class="wrap ask"><h2>막히면 물어보기</h2><p>이 수업의 내용과 코드를 아는 튜터가 답합니다. 오류 메시지를 그대로 붙여도 됩니다.</p><div class="chat" id="chat" aria-live="polite"></div><form class="ans" id="af"><input type="text" id="aq" aria-label="질문" placeholder="예: shift(1)이 왜 필요한가요?" autocomplete="off"><button>질문하기</button></form></div></section>
     <section class="band sun"><div class="wrap finish" id="fin"></div></section>`;
-  if (L) lab(l); if (l.code) stepper(l); main.querySelectorAll('[data-static]').forEach(e => bars(e, l.st[e.dataset.static]));
+  if (L) lab(l); Scene.bind(l); if (l.code) stepper(l); main.querySelectorAll('[data-static]').forEach(e => bars(e, l.st[e.dataset.static]));
   l.quiz.forEach(q => { const e = document.createElement('div'); e.className = 'q'; $('#qs').append(e); quiz(e, l, q, false, fin); });
   function fin() { const left = l.quiz.filter(q => !solved(l, q)).length; $('#fin').innerHTML = left ? `<div><h2>문제 ${left}개를 더 맞히면 이 수업이 끝납니다</h2></div><a class="btn" href="#${fieldOf(l).id}">수업 목록으로</a>` : `<div><h2>이 수업을 끝냈습니다</h2><p>틀렸던 문제는 내일 복습에 다시 나옵니다.</p></div>${nx ? `<a class="btn" href="#${nx.id}">다음: ${esc(nx.t)}</a>` : '<a class="btn" href="#game">60초 암산 하러 가기</a>'}`; }
   fin(); ctx = l; chat = live.chat?.id === l.id ? live.chat.m : []; tutor();
@@ -87,11 +87,11 @@ function lab(l) {
     L.c.forEach(c => { const e = $('#k-' + c.id); if (c.opts) [...e.children].forEach((b, i) => b.setAttribute('aria-pressed', c.opts[i][0] === v[c.id])); else if (!c.btn) { e.value = v[c.id]; $('#o-' + c.id).textContent = c.f(v[c.id]); } });
     const o = L.draw(v, el) || {}; let hit = false;
     if (user) L.mis.forEach(m => { const k = l.id + '/' + m.id; if (!S().m[k] && m.ok(v, o)) { S().m[k] = { t: Date.now() }; hit = true; } });
-    if (hit) Store.touch();
+    if (hit) Store.touch(); Scene.up(l, v, o, hit);
     $('#mis').innerHTML = '<h3>미션</h3>' + L.mis.map(m => { const d = S().m[l.id + '/' + m.id]; return `<li class="${d ? 'done' : ''}">${check(d)}<span>${esc(m.t)}</span></li>`; }).join('');
     if (user) { live.id = l.id; live.v = { ...v }; }
   };
-  let raf = 0; const ask = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if ($('#stage')) show(true); }); };
+  let raf = 0; const here = $('#stage'), ask = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (here.isConnected) show(true); }); };
   L.c.forEach(c => { const e = $('#k-' + c.id); if (c.btn) e.onclick = () => { v[c.id]++; if (c.clear) v[c.clear] = 0; ask(); }; else if (c.opts) e.onclick = x => { const b = x.target.closest('button'); if (b) { v[c.id] = c.opts[b.dataset.i][0]; ask(); } }; else e.oninput = () => { v[c.id] = +e.value; ask(); }; });
   show(false);
 }
