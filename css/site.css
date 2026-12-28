@@ -159,3 +159,21 @@ button.chip{min-height:40px;padding:6px 14px;font-size:15px;background:transpare
 .base3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 44px;margin:20px 0 22px}.base3 ol{list-style:none;padding:0;margin:8px 0 0}.base3 li{border-top:1px solid var(--line)}.base3 a{display:inline-flex;align-items:center;min-height:44px}
 @media(min-width:900px){.easy{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 @media(max-width:480px){.say2>div{display:block}.say2 dt{max-width:none}}
+
+/* 선생님께 묻기 */
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:20;min-height:52px;padding:10px 22px;border-radius:26px;box-shadow:0 4px 18px rgb(0 0 0/.28);background:light-dark(#c43a22,#e65a3f);color:light-dark(#fff,#0e1220)}
+.ahead [hidden]{display:none}.asking .fab{display:none}
+body:has(.fab) footer{padding-bottom:92px}
+.askbox{position:fixed;z-index:30;right:18px;bottom:18px;width:min(460px,calc(100vw - 36px));height:min(720px,calc(100dvh - 36px));display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 44px rgb(0 0 0/.32);overflow:hidden}.askbox[hidden]{display:none}
+.ahead{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}.ahead h2{font-size:22px;margin-right:auto}.ahead button{padding:6px 12px;box-shadow:none;color:var(--a);font-size:15px}
+.talk{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;position:relative}
+.talk .me{align-self:flex-end;max-width:88%;background:var(--hi);border-radius:14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.talk .te{width:100%;overflow-wrap:break-word}.talk .te p{margin:0 0 12px;white-space:pre-line}.talk h4{margin:16px 0 6px;font-size:17px}.talk ul,.talk ol{margin:0 0 12px;padding-left:24px}.talk li{margin:4px 0}.talk .wait{color:var(--mut)}
+.talk .eq{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0}.talk .katex-display{margin:6px 0}.talk pre{background:var(--soft);border-radius:10px;padding:12px;overflow-x:auto;font-size:14px;line-height:1.6;margin:0 0 12px;white-space:pre}
+.picks{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.picks .chip{text-align:left;justify-content:flex-start}
+.askbox [role=status]{margin:0;padding:0 18px;font-size:15px;color:var(--mut)}.askbox [role=status]:empty{display:none}
+.askbox form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px 6px}.askbox textarea{flex:1;font:inherit;font-size:16px;line-height:1.5;padding:9px 12px;min-height:44px;resize:none;border:1px solid var(--mut);border-radius:10px;background:var(--bg);color:var(--ink)}
+.askbox .fine{font-size:13px;line-height:1.5;color:var(--mut);margin:0;padding:0 16px 12px;max-width:none}
+.askband form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;max-width:680px}.askband input{flex:1 1 240px;width:auto}
+@media(max-width:640px){.askbox{inset:0;width:auto;height:100dvh;border:0;border-radius:0}.asking body{overflow:hidden}}
+@media print{.fab,.askbox{display:none}}

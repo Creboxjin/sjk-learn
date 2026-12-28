@@ -1,0 +1,18 @@
+name = "sjk-teacher"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# 비밀 키 ANTHROPIC_API_KEY 는 여기에 적지 않는다. Cloudflare 화면의 Secret 으로만 넣는다.
+[vars]
+ORIGINS = "https://creboxjin.github.io"
+DAILY_USD = "1"      # 하루에 쓸 수 있는 최대 금액(달러)
+PER_PERSON = "20"    # 한 사람이 하루에 물을 수 있는 횟수
+
+[[durable_objects.bindings]]
+name = "METER"
+class_name = "Meter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Meter"]

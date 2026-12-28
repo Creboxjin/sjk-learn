@@ -1,6 +1,6 @@
 {
 const main = document.getElementById('main'), $ = (s, r = main) => r.querySelector(s), S = () => Store.s, hot = window.claude?.hot;
-let live = {}, chat = [], ctx = null, sample = null, gameTimer = 0;
+let live = {}, ctx = null, gameTimer = 0;
 const qkey = (l, q) => l.id + '/' + q.id, solved = (l, q) => S().q[qkey(l, q)]?.ok, done = l => l.quiz.every(q => solved(l, q)), begun = l => l.quiz.some(q => S().q[qkey(l, q)]) || l.lab?.mis.some(m => S().m[l.id + '/' + m.id]);
 const due = () => Q.lessons.flatMap(l => l.quiz.map(q => ({ l, q, e: S().q[qkey(l, q)] }))).filter(x => x.e?.due && x.e.due <= today());
 const check = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${on ? 'var(--ok)' : 'none'}" stroke="${on ? 'var(--ok)' : 'var(--mut)'}" stroke-width="2"/>${on ? '<path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="var(--bg)" stroke-width="2.500"/>' : ''}</svg>`;
@@ -49,7 +49,7 @@ function home() {
         <g class="tilt up" style="transform-origin:150px 252px"><circle cx="150" cy="190" r="62" fill="#ff6a4d"/><path d="M196 149a62 62 0 0 1-92 83 62 62 0 0 0 92-83z" fill="#d23c20"/><circle cx="142" cy="166" r="6" fill="#15182b"/><circle cx="170" cy="166" r="6" fill="#15182b"/><path id="m1" fill="none" stroke="#15182b" stroke-width="4" stroke-linecap="round"/><text x="150" y="224" text-anchor="middle" fill="#fff" font-size="26" font-family="Do Hyeon,sans-serif" id="t1"></text></g>
         <g class="tilt up" style="transform-origin:566px 252px"><rect x="506" y="134" width="120" height="118" rx="14" fill="#fff"/><path d="M596 134h16a14 14 0 0 1 14 14v90a14 14 0 0 1-14 14h-16z" fill="#c9d4f8"/><circle cx="536" cy="162" r="6" fill="#15182b"/><circle cx="564" cy="162" r="6" fill="#15182b"/><path id="m2" fill="none" stroke="#15182b" stroke-width="4" stroke-linecap="round"/><text x="551" y="228" text-anchor="middle" fill="#15182b" font-size="30" font-family="Do Hyeon,sans-serif" id="t2"></text></g></g>
       <circle cx="360" cy="262" r="13" fill="#15182b"/><g fill="#15182b" font-size="24" font-family="Do Hyeon,sans-serif" text-anchor="middle"><text x="150" y="474">금리</text><text x="566" y="474">채권 가격</text></g></svg></section>
-    ${D || Object.keys(S().q).length ? now() + Study.baseBand(done) + intro() : intro() + Study.baseBand(done) + now()}
+    ${D || Object.keys(S().q).length ? now() + Study.baseBand(done) + intro() : intro() + Study.baseBand(done) + now()}<div data-ask="home"></div>
     ${trio()}${road()}`;
   const y = $('#hy'), go = () => { const p = bond(y.value / 100, .04, 26).price * 100, a = clamp((100 - p) * .42, -17, 17); $('#plank').style.cssText = `transform:rotate(${a}deg);transform-origin:360px 262px`; main.querySelectorAll('.up').forEach(g => g.style.transform = `rotate(${-a}deg)`);
     $('#hv').textContent = $('#t1').textContent = num(+y.value, 1) + '%'; $('#t2').textContent = num(p, 1); const m = clamp((p - 100) / 6, -9, 9); $('#m1').setAttribute('d', `M144 188q12 ${-m} 24 0`); $('#m2').setAttribute('d', `M538 184q12 ${m} 24 0`); };
@@ -77,14 +77,14 @@ function lesson(l) {
     ${l.pencil ? `<section class="band"><div class="wrap pencil"><h2>종이에 풀어 보기</h2><p>${tx(l.pencil.q)}</p><details><summary>풀이 보기</summary><p>${tx(l.pencil.a)}</p></details></div></section>` : ''}
     ${l.ext?.length ? `<section class="band"><div class="wrap refs"><h2>참고한 자료</h2><p>논문과 기사의 수치는 공개된 요약과 검색 결과로 확인했습니다. 인용하기 전에는 원문을 보세요.</p><ul>${l.ext.map(e => `<li><a href="${esc(e[1])}" target="_blank" rel="noopener">${esc(e[0])}</a></li>`).join('')}</ul></div></section>` : ''}
     <section class="band"><div class="wrap"><h2>스스로 확인하기</h2><p class="kbd">숫자 키 1, 2, 3으로 보기를 고를 수 있습니다.</p><div class="desk"><div class="qs" id="qs"></div><aside class="side" tabindex="0" aria-label="교과서"></aside></div></div></section>
-    <section class="band tint" id="ask" hidden><div class="wrap ask"><h2>막히면 물어보기</h2><p>이 수업의 내용과 코드를 아는 튜터가 답합니다. 오류 메시지를 그대로 붙여도 됩니다.</p><div class="chat" id="chat" aria-live="polite"></div><form class="ans" id="af"><input type="text" id="aq" aria-label="질문" placeholder="예: shift(1)이 왜 필요한가요?" autocomplete="off"><button>질문하기</button></form></div></section>
+    <div data-ask="lesson"></div>
     <section class="band sun"><div class="wrap finish" id="fin"></div></section>`;
   if (L) lab(l); Scene.bind(l); if (l.code) stepper(l); main.querySelectorAll('[data-static]').forEach(e => bars(e, l.st[e.dataset.static]));
   Study.desk($('.desk'), l.quiz.map(q => ({ l, q }))); jump(l, i, nx);
   l.quiz.forEach(q => { const e = document.createElement('div'); e.className = 'q'; $('#qs').append(e); quiz(e, l, q, false, fin); });
   function fin() { const left = l.quiz.filter(q => !solved(l, q)).length; $('#fin').innerHTML = left ? `<div><h2>문제 ${left}개를 더 맞히면 이 수업이 끝납니다</h2></div><a class="btn" href="#${fieldOf(l).id}">수업 목록으로</a>` : `<div><h2>이 수업을 끝냈습니다</h2><p>틀렸던 문제는 내일 복습에 다시 나옵니다.</p></div>${nx ? `<a class="btn" href="#${nx.id}">다음: ${esc(nx.t)}</a>` : '<a class="btn" href="#game">60초 암산 하러 가기</a>'}`; }
-  fin(); ctx = l; chat = live.chat?.id === l.id ? live.chat.m : []; tutor();
-  if (live.id !== l.id) live = { id: l.id, v: null, step: 0, ask: '' };
+  fin(); ctx = l; 
+  if (live.id !== l.id) live = { id: l.id, v: null, step: 0 };
 }
 function lab(l) {
   const L = l.lab, v = {}, el = k => $(`[data-e="${k}"]`), saved = live.id === l.id ? live.v : null, box = $('#ctl');
@@ -131,19 +131,6 @@ function quiz(e, l, q, rev, then) {
   }; draw();
 }
 /* 튜터: 쓸 수 있을 때만 나타난다 */
-function tutor() {
-  const box = $('#ask'); if (!box || !sample) return; box.hidden = false; const l = ctx;
-  const draw = () => { const c = $('#chat'); c.textContent = ''; chat.forEach(m => { const d = document.createElement('div'); if (m.role === 'user') d.className = 'me'; d.textContent = m.content; c.append(d); }); };
-  draw(); $('#aq').value = live.ask || ''; $('#aq').oninput = e => live.ask = e.target.value;
-  $('#af').onsubmit = async e => { e.preventDefault(); const t = $('#aq').value.trim(), b = $('#af button'); if (!t || b.disabled) return; $('#aq').value = live.ask = ''; b.disabled = true;
-    chat.push({ role: 'user', content: t }, { role: 'assistant', content: '생각하는 중입니다.' }); draw(); const mine = chat, a = chat.at(-1);
-    const sys = `당신은 퀀트 투자를 배우는 한국어 초보자의 친절한 튜터입니다. 학생은 고등학교 수학도 많이 잊은 상태입니다. 고등학생에게 말하듯 비유로 시작하고, 전문용어나 기호를 쓰면 바로 뜻을 풀어 주세요. 쉬운 말로 6문장 안에서 답하고, 숫자 예시를 하나 드세요. 퀴즈 답을 물으면 답 대신 힌트를 주세요. 모르면 모른다고 하세요. 마크다운과 LaTeX 기호 없이 일반 글과 유니코드 수식으로 쓰세요. 투자 권유는 하지 마세요.\n\n[수업] ${l.t}\n${l.read.map(([h, x]) => h + ': ' + plain(x)).join('\n')}\n${l.proof ? '[유도: ' + l.proof.t + ']\n' + l.proof.s.map(s => s.f + ' : ' + s.x).join('\n') : ''}\n${l.code ? '[코드]\n' + l.code.src : ''}\n\n[질문] `;
-    try { const h = mine.slice(-9, -1).map(({ role, content }) => ({ role, content })); while (h[0].role !== 'user') h.shift(); h[0] = { role: 'user', content: sys + h[0].content };
-      const r = await sample(h, { cache: false, onText: ({ text }) => { a.content = text; if (chat === mine && $('#chat')) $('#chat').lastChild.textContent = text; } }); a.content = r.text;
-    } catch (x) { if (x?.code === 'not_granted') { sample = null; if ($('#ask')) $('#ask').hidden = true; return; } mine.splice(-2, 2); if ($('#aq')) { $('#aq').value = live.ask = t; } mine.push({ role: 'assistant', content: x?.code === 'rate_limited' ? '지금은 질문이 많아 잠시 쉬어야 합니다. 조금 뒤에 다시 물어봐 주세요.' : '답을 받지 못했습니다. 질문을 다시 보내 주세요.' }); }
-    if (chat === mine && $('#chat')) { draw(); $('#af button').disabled = false; } if (mine.at(-1)?.content.startsWith('답을 받지') || mine.at(-1)?.content.startsWith('지금은 질문')) mine.pop(); live.chat = { id: l.id, m: mine }; };
-}
-
 /* ---------- 60초 암산 ---------- */
 const GAMES = [
   g => { const D = [2, 4, 5, 8, 10, 15, 16, 20][Math.floor(g() * 8)], b = [5, 10, 20, 25, 50][Math.floor(g() * 5)] * (g() < .5 ? 1 : -1), a = -D * b / 100; return { q: `듀레이션 ${D}, 금리 ${sgn(b, 0)}bp. 수익률은 약?`, a: sgn(a, 2) + '%', w: [sgn(-a, 2) + '%', sgn(a * 10, 1) + '%', sgn(a / 2, 2) + '%'], h: '−듀레이션 × 금리 변화' }; },
@@ -218,6 +205,6 @@ const views = { home, plan, book: () => book(), game, review, dict, ...Object.fr
 function route(keep) { clearInterval(gameTimer); ctx = null; const h = location.hash.slice(1) || 'home', l = Q.get(h); l ? lesson(l) : h.startsWith('book/') ? book(h.slice(5)) : (views[h] || home)(); chrome(); document.title = (l ? l.t + ' - ' : '') + 'SJK-Learn'; if (keep !== true) scrollTo(0, 0); }
 const rb = document.getElementById('resetbox'), rbase = () => { rb.innerHTML = '<button class="ghost" id="rs">기록 지우기</button>'; rb.firstChild.onclick = () => { rb.innerHTML = '모든 진도를 지울까요? <button id="ry">지우기</button> <button class="ghost" id="rn">취소</button>'; rb.querySelector('#rn').onclick = rbase; rb.querySelector('#ry').onclick = () => { Store.s = { v: 1, reset: Date.now(), q: {}, m: {}, days: {}, best: null, last: null }; Store.save(); rbase(); location.hash = 'home'; route(); }; }; };
 const start = d => { live = d && typeof d === 'object' ? d : {}; Store.load(); rbase(); addEventListener('hashchange', route); route(true); hot?.snapshot?.(() => live);
-  Store.on = fresh => { chrome(); const h = location.hash.slice(1) || 'home'; if (fresh && (h === 'home' || h === 'plan')) views[h](); }; Store.connect(); window.claude?.use?.('sample').then(s => { sample = s; tutor(); }).catch(() => {}); };
+  Store.on = fresh => { chrome(); const h = location.hash.slice(1) || 'home'; if (fresh && (h === 'home' || h === 'plan')) views[h](); }; Store.connect(); };
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
 }

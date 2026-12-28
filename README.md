@@ -4,4 +4,6 @@
 
 수업 93개, 20주 순서. 고등학교 수학 16개부터 다시 시작하며 대학 수준의 유도는 접혀 있습니다. 빌드 과정 없이 `index.html`을 바로 엽니다. 진도는 방문자의 브라우저에만 저장됩니다.
 
+AI 선생님(챗봇)을 켜는 방법은 [chat/README.md](chat/README.md)에 있습니다.
+
 교육용 예제이며 투자 권유가 아닙니다. 수식 표시에 [KaTeX](https://katex.org)(MIT, `katex/LICENSE.txt`)를 씁니다.
