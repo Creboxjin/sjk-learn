@@ -4,17 +4,17 @@ Q.scenes = {};
 Q.scene = (id, k, draw, c) => { Q.scenes[id] = { k: k ? k.split(' ') : [], draw, c }; };
 
 const Art = (() => {
-  const n = x => Number.isFinite(x) ? +x.toFixed(1) : 0, FONT = 'font-family="Do Hyeon,sans-serif"';
+  const n = x => Number.isFinite(x) ? +x.toFixed(1) : 0, FONT = 'font-family="Noto Sans KR,sans-serif" font-weight="700" letter-spacing="-.02em"';
   const C = { R: '#ff6a4d', r: '#d23c20', W: '#fff', w: '#c9d4f8', Y: 'var(--sy)', K: '#15182b', B: 'var(--sb)', L: 'var(--sl)', gold: 'var(--gd)', mud: '#9aa3c7' }, F = 372;
   const wide = s => [...String(s)].reduce((a, c) => a + (/[가-힣]/.test(c) ? .92 : c === ' ' ? .3 : .54), 0);
-  const T = (x, y, s, z = 26, f = C.K, a = 'middle') => `<text x="${n(x)}" y="${n(y)}" text-anchor="${a}" font-size="${z}" fill="${f}" ${FONT}>${esc(s)}</text>`;
+  const T = (x, y, s, z = 26, f = C.K, a = 'middle') => `<text x="${n(x)}" y="${n(y)}" text-anchor="${a}" font-size="${n(z * .87)}" fill="${f}" ${FONT}>${esc(s)}</text>`;
   const rect = (x, y, w, h, f, r = 8, at = '') => `<rect x="${n(x)}" y="${n(y)}" width="${n(Math.max(0, w))}" height="${n(Math.max(0, h))}" rx="${r}" fill="${f}" ${at}/>`;
   const circ = (x, y, r, f, at = '') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(Math.max(0, r))}" fill="${f}" ${at}/>`;
   const line = (d, s = C.L, w = 6, at = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${at}/>`;
   const fill = (d, f, at = '') => `<path d="${d}" fill="${f}" ${at}/>`;
   const pts = a => 'M' + a.map(p => n(p[0]) + ' ' + n(p[1])).join('L');
   /* 흰 표지: 어느 하늘에서도 글자가 읽힌다 */
-  const tag = (x, y, s, z = 25) => { const w = wide(s) * z + 24, h = z + 15, cx = clamp(x, w / 2 + 6, 714 - w / 2); return `<g class="tg" style="transform:translate(${n(cx)}px,${n(y)}px)"><rect x="${n(-w / 2)}" y="${n(-h / 2)}" width="${n(w)}" height="${h}" rx="9" fill="#fff"/>${T(0, z * .36, s, z)}</g>`; };
+  const tag = (x, y, s, z = 25) => { const w = wide(s) * z + 24, h = z + 15, cx = clamp(x, w / 2 + 6, 714 - w / 2); return `<g class="tg" style="transform:translate(${n(cx)}px,${n(y)}px)"><rect x="${n(-w / 2)}" y="${n(-h / 2)}" width="${n(w)}" height="${h}" rx="9" fill="#fff"/>${T(0, z * .32, s, z)}</g>`; };
   /* 표정: m 은 −1(울상) ~ 1(웃음) */
   const face = (x, y, m = 0, s = 1, c = C.K) => `<g class="fc" style="transform:translate(${n(x)}px,${n(y)}px) scale(${+(s.toFixed(3))})"><g class="eye"><circle cx="-14" cy="-6" r="5.5" fill="${c}"/><circle cx="14" cy="-6" r="5.5" fill="${c}"/></g><path d="M-11 ${n(11 - 3 * clamp(m, -1, 1))}q11 ${n(11 * clamp(m, -1, 1))} 22 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></g>`;
   const ball = (x, y, r, f = C.R, m = 0, t = '') => `<g class="mv" style="transform:translate(${n(x)}px,${n(y)}px)">${circ(0, 0, r, f)}<path d="M${n(r * .74)} ${n(-r * .67)}a${n(r)} ${n(r)} 0 0 1 ${n(-r * 1.48)} ${n(r * 1.34)}a${n(r)} ${n(r)} 0 0 0 ${n(r * 1.48)} ${n(-r * 1.34)}z" fill="#15182b" opacity=".16"/>${m === null ? '' : face(0, t ? -r * .28 : 0, m, r / 46)}${t ? T(0, r * .62, t, Math.max(20, r * .42), f === C.W ? C.K : f === C.R ? '#fff' : C.K) : ''}</g>`;
