@@ -149,3 +149,13 @@ button.chip{min-height:40px;padding:6px 14px;font-size:15px;background:transpare
 }
 @media(min-width:1100px) and (hover:hover){.kbd{display:block;color:var(--mut);margin-top:8px;font-size:15.5px}.q .opts{counter-reset:o}.q .opts button::before{counter-increment:o;content:counter(o);flex:none;width:26px;height:26px;line-height:26px;text-align:center;border-radius:6px;background:var(--soft);font-weight:600;font-size:14px;margin-right:4px}}
 @media(min-width:1400px){.wrap{max-width:1320px}.lab{gap:48px}}
+
+/* 쉬운 설명, 기호 읽기, 접어 둔 대학 수준 */
+.easy{display:grid;gap:26px 56px}.easy h2{margin-bottom:14px}.easy h3{margin:0 0 8px}.easy p{font-size:18.5px;line-height:1.8;margin:0 0 14px;max-width:40em}.easy .calc{background:var(--hi);border-radius:12px;padding:14px 18px}.easy h3:not(:first-child){margin-top:22px}
+.say2,.signs{margin:0;display:grid;gap:2px 22px}.say2>div,.signs>div{display:flex;gap:14px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}.say2 dt{flex:none;min-width:130px;max-width:58%;overflow-x:auto;overflow-y:hidden}.say2 dd,.signs dd{margin:0}
+.signs{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin:10px 0 14px;font-size:15.5px}.signs dt{flex:none;min-width:52px}.signs dd{color:var(--mut)}.unit .signs{grid-template-columns:minmax(0,1fr)}
+.ez{background:var(--bg);border-radius:12px;padding:4px 18px 10px;margin:0 0 14px}.ez h4{margin-top:12px}#bu .ez,.tint .ez{background:var(--soft)}.unit .why{margin:14px 0}.chips a.chip{display:inline-flex;align-items:center;text-decoration:none}
+.deep>summary{font-size:21px;font-weight:600;cursor:pointer;padding:6px 0}.deep .read{margin:20px 0 34px}.deep .note{margin:8px 0 0}
+.base3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 44px;margin:20px 0 22px}.base3 ol{list-style:none;padding:0;margin:8px 0 0}.base3 li{border-top:1px solid var(--line)}.base3 a{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:900px){.easy{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media(max-width:480px){.say2>div{display:block}.say2 dt{max-width:none}}

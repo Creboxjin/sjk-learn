@@ -6,13 +6,30 @@ const Study = {
   uses: id => Q.lessons.filter(l => l.quiz.some(q => Study.help(l, q)?.b.includes(id))),
   unit(id, more) {
     const u = Q.book[id], { tx, K } = this, P = s => tx(s, true), eq = f => `<div class="eq" tabindex="0">${K(f, true)}</div>`, ls = more ? this.uses(id) : [];
-    return `<article class="unit"><h3>${esc(u.t)}</h3><p>${P(u.d)}</p>${u.f ? `<div class="key">${u.f.split(/,\\q?quad/).map(eq).join('')}</div>` : ''}
-      ${u.p ? `<h4>왜 그런가</h4><ol class="der">${u.p.map(([f, w]) => `<li>${eq(f)}<span>${P(w)}</span></li>`).join('')}</ol>` : ''}
+    const z = Q.easy[id], base = (z?.[2] || '').split(' ').filter(Boolean), les = Q.get(id);
+    return `<article class="unit"><h3>${esc(u.t)}</h3>${z ? `<div class="ez"><h4>쉬운 말로</h4><p>${P(z[0])}</p><h4>숫자로 해 보기</h4><p>${P(z[1])}</p></div>${base.length ? `<p class="chips"><span>먼저 볼 기초</span>${base.map(x => `<button type="button" class="chip go" data-b="${x}">${esc(Q.book[x].t)}</button>`).join('')}</p>` : ''}<h4>조금 더 정확히</h4>` : les ? `<p class="chips"><a class="chip" href="#${id}">움직여 보며 배우기 (${les.min}분)</a></p>` : ''}<p>${P(u.d)}</p>${u.f ? `<div class="key">${u.f.split(/,\\q?quad/).map(eq).join('')}</div>${this.signs([u.f], id)}` : ''}
+      ${u.p ? `<details class="why"><summary>왜 그런가 (대학 수준)</summary><ol class="der">${u.p.map(([f, w]) => `<li>${eq(f)}<span>${P(w)}</span></li>`).join('')}</ol></details>` : ''}
       <h4>예제</h4><p>${P(u.e[0])}</p><p class="sol"><b>풀이</b> ${P(u.e[1])}</p>
       <h4>흔한 실수</h4><p>${P(u.m)}</p>
       <h4>연습</h4><p>${P(u.q[0])}</p><details><summary>답 보기</summary><p>${P(u.q[1])}</p></details>
       ${u.r ? `<h4>더 읽을 공개 교재</h4><ul class="rd">${u.r.map(k => `<li><a href="${esc(Q.refs[k][1])}" target="_blank" rel="noopener">${esc(Q.refs[k][0])}</a></li>`).join('')}</ul>` : ''}
       ${ls.length ? `<h4>이 내용을 쓰는 수업</h4><ul class="rd">${ls.map(l => `<li><a href="#${l.id}">${esc(l.t)}</a></li>`).join('')}</ul>` : ''}</article>`;
+  },
+  /* 수식에 나온 기호를 찾아 읽는 법을 붙인다 */
+  signs(fs, id) {
+    const t = fs.join(' ; '), post = /\(1-K/.test(t), a = Q.signs.filter(([re, s]) => re.test(t) && !(post && s === "f'") && !(id === 'shrink' && s === '\\rho'));
+    return a.length ? `<dl class="signs" aria-label="기호 읽는 법">${a.map(([, s, w]) => `<div><dt>${this.K(s)}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>` : '';
+  },
+  /* 수업을 여는 쉬운 설명 */
+  first(l) {
+    const f = Q.first[l.id]; if (!f) return '';
+    const bs = Q.lessons.filter(b => b.base && b.use.includes(l.id));
+    return `<section class="band" id="easy"><div class="wrap easy"><div><h2>쉬운 말로 먼저</h2>${f[0].split('\n').map(p => `<p>${this.tx(p, true)}</p>`).join('')}</div><div><h3>숫자로 해 보기</h3><p class="calc">${this.tx(f[1], true)}</p>${f[2] ? `<h3>식을 우리말로</h3><dl class="say2">${f[2].map(([t, w]) => `<div><dt>${this.K(t)}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>` : ''}${bs.length ? `<p class="chips"><span>막히면 기초부터</span>${bs.map(b => `<a class="chip" href="#${b.id}">${esc(b.t)}</a>`).join('')}</p>` : ''}</div></div></section>`;
+  },
+  /* 홈에 놓는 기초 수업 묶음 */
+  baseBand(done) {
+    const L = Q.base.map(id => Q.get(id)), n = L.filter(done).length, at = L.find(l => !done(l)), g = [['식과 그래프', 0, 5], ['벡터와 행렬', 5, 9], ['미분과 확률', 9, 16]];
+    return `<section class="band tint"><div class="wrap"><h2>고등학교 수학부터 다시</h2><p class="lead">다 잊었어도 됩니다. 7분짜리 수업 ${L.length}개로 직선의 기울기부터 이차형식까지 다시 쌓습니다.${n ? ` 지금까지 ${n}개를 끝냈습니다.` : ''}</p><div class="base3">${g.map(([t, a, b]) => `<div><h3>${t}</h3><ol>${L.slice(a, b).map(l => `<li><a href="#${l.id}">${esc(l.t)}</a>${done(l) ? ' <small>끝냄</small>' : ''}</li>`).join('')}</ol></div>`).join('')}</div><p class="row">${at ? `<a class="btn" href="#${at.id}">${n ? '이어서' : '처음부터'}: ${esc(at.t)}</a>` : ''}<span>이차형식이 급하면 ${['h-quad', 'h-vec', 'h-mat', 'h-qform'].map(id => `<a href="#${id}">${esc(Q.get(id).t.split(/[:와]/)[0])}</a>`).join(', ')} 순서로 네 개만 하세요.</span></p></div></section>`;
   },
   /* 왜 틀렸는지. 준비된 설명이 없으면 정답과의 비율로 짐작한다. */
   why(l, q, a) {
@@ -54,6 +71,8 @@ const Study = {
   desk(el, list) { const ids = [...new Set(list.flatMap(({ l, q }) => this.help(l, q)?.b || []))], side = el.querySelector('.side'); side.ids = ids.slice(0, 12); this.side(side, null); },
   bind(e) { e.querySelectorAll('.help .chip').forEach(c => c.onclick = () => this.open(e, c.dataset.b)); },
 };
+/* 교과서 안의 "먼저 볼 기초" 단추: 있던 자리에서 그 단원을 연다 */
+addEventListener('click', e => { const b = e.target.closest?.('.unit .go'); if (!b) return; const id = b.dataset.b, s = b.closest('.side'), q = b.closest('.q'); if (s) { Study.side(s, id); s.focus({ preventScroll: true }); } else if (q) { Study.open(q, id); q.querySelector('.inl').scrollIntoView({ block: 'nearest' }); } else location.hash = 'book/' + id; });
 /* 넓은 화면의 단축키: 숫자로 보기 고르기 */
 Study.on = null;
 addEventListener('keydown', e => {

@@ -26,7 +26,7 @@ function chrome() {
 /* ---------- 지도 ---------- */
 const intro = () => `<section class="band intro"><div class="wrap"><h2>이 사이트는</h2><p class="big">퀀트 투자를 읽기만 하지 않고 직접 움직여 보며 배우는 한국어 학습 사이트입니다. 수업 ${Q.lessons.length}개를 금융, 수학, 코딩 세 분야로 나누고, 처음 배우는 분을 위해 ${Q.plan.length}주 순서로도 엮었습니다.</p>
   <h3>수업 하나는 ${Math.min(...Q.lessons.map(l => l.min))}~${Math.max(...Q.lessons.map(l => l.min))}분, 이렇게 흘러갑니다</h3><ol class="flow"><li><b>움직여 보기</b>슬라이더로 실험하며 미션을 풉니다.</li><li><b>까닭 알기</b>방금 본 일이 왜 일어나는지 짧게 읽습니다.</li><li><b>코드나 수식 읽기</b>파이썬 한 줄, 증명 한 단계씩 넘깁니다.</li><li><b>문제로 확인하기</b>틀린 문제는 며칠 뒤 복습에 다시 나옵니다.</li></ol>
-  <div class="who"><div><h3>이런 분께 맞습니다</h3><p>대학교 2학년 정도의 수학과 기초 파이썬을 알고, 숫자가 어디에서 나왔는지 끝까지 따라가고 싶은 분. 금융 지식은 없어도 됩니다.</p></div><div><h3>알아 두세요</h3><p>개인이 공부하며 만든 비영리 학습 사이트입니다. 실험의 자료는 대부분 모의로 만든 것이고, 내용에 틀린 곳이 있을 수 있습니다. 투자를 권하는 곳이 아닙니다. 진도는 지금 쓰는 브라우저에만 저장됩니다.</p></div></div></div></section>`;
+  <div class="who"><div><h3>이런 분께 맞습니다</h3><p>고등학교 수학을 다 잊었어도 다시 시작하고 싶은 분. 파이썬은 조금 알면 좋고, 금융 지식은 없어도 됩니다.</p></div><div><h3>알아 두세요</h3><p>개인이 공부하며 만든 비영리 학습 사이트입니다. 실험의 자료는 대부분 모의로 만든 것이고, 내용에 틀린 곳이 있을 수 있습니다. 투자를 권하는 곳이 아닙니다. 진도는 지금 쓰는 브라우저에만 저장됩니다.</p></div></div></div></section>`;
 const count = ls => `${ls.filter(done).length} / ${ls.length}`;
 const inField = f => order.filter(l => fieldOf(l) === f);
 const trio = () => `<section class="band"><div class="wrap"><h2>세 분야로 나눠 배웁니다</h2><p class="lead">관심 있는 분야부터 골라도 되고, 아래의 ${Q.plan.length}주 순서로 섞어 배워도 됩니다.</p><div class="trio">${Q.fields.map(f => `<a class="${f.c}" href="#${f.id}"><h3>${esc(f.t)}</h3><p class="fdesc">${esc(f.d)}</p><ul>${f.g.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul><span class="n">수업 ${inField(f).length}개${inField(f).some(done) ? `, ${inField(f).filter(done).length}개 끝냄` : ''}</span></a>`).join('')}</div></div></section>`;
@@ -49,7 +49,7 @@ function home() {
         <g class="tilt up" style="transform-origin:150px 252px"><circle cx="150" cy="190" r="62" fill="#ff6a4d"/><path d="M196 149a62 62 0 0 1-92 83 62 62 0 0 0 92-83z" fill="#d23c20"/><circle cx="142" cy="166" r="6" fill="#15182b"/><circle cx="170" cy="166" r="6" fill="#15182b"/><path id="m1" fill="none" stroke="#15182b" stroke-width="4" stroke-linecap="round"/><text x="150" y="224" text-anchor="middle" fill="#fff" font-size="26" font-family="Do Hyeon,sans-serif" id="t1"></text></g>
         <g class="tilt up" style="transform-origin:566px 252px"><rect x="506" y="134" width="120" height="118" rx="14" fill="#fff"/><path d="M596 134h16a14 14 0 0 1 14 14v90a14 14 0 0 1-14 14h-16z" fill="#c9d4f8"/><circle cx="536" cy="162" r="6" fill="#15182b"/><circle cx="564" cy="162" r="6" fill="#15182b"/><path id="m2" fill="none" stroke="#15182b" stroke-width="4" stroke-linecap="round"/><text x="551" y="228" text-anchor="middle" fill="#15182b" font-size="30" font-family="Do Hyeon,sans-serif" id="t2"></text></g></g>
       <circle cx="360" cy="262" r="13" fill="#15182b"/><g fill="#15182b" font-size="24" font-family="Do Hyeon,sans-serif" text-anchor="middle"><text x="150" y="474">금리</text><text x="566" y="474">채권 가격</text></g></svg></section>
-    ${D || Object.keys(S().q).length ? now() + intro() : intro() + now()}
+    ${D || Object.keys(S().q).length ? now() + Study.baseBand(done) + intro() : intro() + Study.baseBand(done) + now()}
     ${trio()}${road()}`;
   const y = $('#hy'), go = () => { const p = bond(y.value / 100, .04, 26).price * 100, a = clamp((100 - p) * .42, -17, 17); $('#plank').style.cssText = `transform:rotate(${a}deg);transform-origin:360px 262px`; main.querySelectorAll('.up').forEach(g => g.style.transform = `rotate(${-a}deg)`);
     $('#hv').textContent = $('#t1').textContent = num(+y.value, 1) + '%'; $('#t2').textContent = num(p, 1); const m = clamp((p - 100) / 6, -9, 9); $('#m1').setAttribute('d', `M144 188q12 ${-m} 24 0`); $('#m2').setAttribute('d', `M538 184q12 ${m} 24 0`); };
@@ -63,12 +63,17 @@ const plain = h => { const d = new DOMParser().parseFromString(h, 'text/html'); 
 
 function lesson(l) {
   const i = order.indexOf(l), nx = order[i + 1], L = l.lab, pre = maths(l), use = (l.use || []).map(id => Q.get(id)).filter(Boolean), links = a => a.map(x => `<a href="#${x.id}">${esc(x.t)}</a>`).join(', ');
+  /* 수학 수업의 본문과 유도는 대학 수준이라 접어 둔다. 고등학교 수업은 모두 펼친다. */
+  const deep = !l.base && l.id !== 'm-check' && (/^m-/.test(l.id) || !!l.proof);
+  const reads = `<section class="band"><div class="wrap read">${l.read.map(([h, b]) => `<div><h3>${h}</h3><div>${tx(b, true)}</div></div>`).join('')}</div></section>`, proof = l.proof ? `${Study.signs(l.proof.s.map(x => x.f))}<ol class="proof">${l.proof.s.map(s => `<li><div class="eq" tabindex="0">${K(s.f, true)}</div><p>${tx(s.x)}</p></li>`).join('')}</ol>` : '';
   S().last = { id: l.id, t: Date.now() }; Store.save();
   main.innerHTML = `${Scene.head(l, fieldOf(l).c, `<a class="back" href="#${fieldOf(l).id}">${esc(fieldOf(l).t)} 수업 모두 보기</a><h1>${esc(l.t)}</h1><p>${esc(l.hook)}</p>${pre.length ? `<p class="rel">바탕이 되는 수학: ${links(pre)}</p>` : ''}${use.length ? `<p class="rel">쓰이는 수업: ${links(use)}</p>` : ''}`)}
+    ${Study.first(l)}${l.base ? reads : ''}
     ${L ? `<section class="band tint"><div class="wrap lab"><div class="top"><h2>${esc(L.t)}</h2><p>${esc(L.ask)}</p></div><div id="stage">${L.html || '<div data-e="fig"></div>'}${L.note ? `<p class="note">${esc(L.note)}</p>` : ''}</div><div><div class="ctl" id="ctl"></div><ul class="mis" id="mis"></ul></div></div></section>` : ''}
-    <section class="band"><div class="wrap read">${l.read.map(([h, b]) => `<div><h3>${h}</h3><div>${tx(b, true)}</div></div>`).join('')}</div></section>
+    ${l.base || deep ? '' : reads}
     ${l.code ? `<section class="band tint"><div class="wrap"><h2>${esc(l.code.t)}</h2><div class="step"><pre tabindex="0" aria-label="파이썬 코드"><code>${l.code.src.split('\n').map(x => `<span class="ln">${paint(x) || ' '}</span>`).join('')}</code></pre><div><div class="say" id="say" aria-live="polite"></div><div class="row"><button id="pv" class="ghost">이전</button><button id="nt">다음 줄</button><button id="cp" class="ghost">코드 복사</button></div></div></div></div></section>` : ''}
-    ${l.proof ? `<section class="band tint"><div class="wrap"><h2>유도: ${esc(l.proof.t)}</h2><ol class="proof">${l.proof.s.map(s => `<li><div class="eq" tabindex="0">${K(s.f, true)}</div><p>${tx(s.x)}</p></li>`).join('')}</ol></div></section>` : ''}
+    ${l.proof && l.base ? `<section class="band tint"><div class="wrap"><h2>차근차근: ${esc(l.proof.t)}</h2>${proof}</div></section>` : ''}
+    ${deep ? `<section class="band tint"><div class="wrap"><details class="deep"><summary>더 깊이 보기 (대학 수준)${l.proof ? ': ' + esc(l.proof.t) : ''}</summary><p class="note">건너뛰어도 문제를 푸는 데 지장이 없습니다. 궁금할 때 펼치세요.</p><div class="read">${l.read.map(([h, b]) => `<div><h3>${h}</h3><div>${tx(b, true)}</div></div>`).join('')}</div>${l.proof ? `<h2>유도: ${esc(l.proof.t)}</h2>${proof}` : ''}</details></div></section>` : ''}
     ${l.pencil ? `<section class="band"><div class="wrap pencil"><h2>종이에 풀어 보기</h2><p>${tx(l.pencil.q)}</p><details><summary>풀이 보기</summary><p>${tx(l.pencil.a)}</p></details></div></section>` : ''}
     ${l.ext?.length ? `<section class="band"><div class="wrap refs"><h2>참고한 자료</h2><p>논문과 기사의 수치는 공개된 요약과 검색 결과로 확인했습니다. 인용하기 전에는 원문을 보세요.</p><ul>${l.ext.map(e => `<li><a href="${esc(e[1])}" target="_blank" rel="noopener">${esc(e[0])}</a></li>`).join('')}</ul></div></section>` : ''}
     <section class="band"><div class="wrap"><h2>스스로 확인하기</h2><p class="kbd">숫자 키 1, 2, 3으로 보기를 고를 수 있습니다.</p><div class="desk"><div class="qs" id="qs"></div><aside class="side" tabindex="0" aria-label="교과서"></aside></div></div></section>
@@ -132,7 +137,7 @@ function tutor() {
   draw(); $('#aq').value = live.ask || ''; $('#aq').oninput = e => live.ask = e.target.value;
   $('#af').onsubmit = async e => { e.preventDefault(); const t = $('#aq').value.trim(), b = $('#af button'); if (!t || b.disabled) return; $('#aq').value = live.ask = ''; b.disabled = true;
     chat.push({ role: 'user', content: t }, { role: 'assistant', content: '생각하는 중입니다.' }); draw(); const mine = chat, a = chat.at(-1);
-    const sys = `당신은 퀀트 투자를 배우는 한국어 초보자의 친절한 튜터입니다. 학생은 대학교 2학년 수준의 미적분, 선형대수, 기초 확률을 압니다. 쉬운 말로 6문장 안에서 답하고, 숫자 예시를 하나 드세요. 퀴즈 답을 물으면 답 대신 힌트를 주세요. 모르면 모른다고 하세요. 마크다운과 LaTeX 기호 없이 일반 글과 유니코드 수식으로 쓰세요. 투자 권유는 하지 마세요.\n\n[수업] ${l.t}\n${l.read.map(([h, x]) => h + ': ' + plain(x)).join('\n')}\n${l.proof ? '[유도: ' + l.proof.t + ']\n' + l.proof.s.map(s => s.f + ' : ' + s.x).join('\n') : ''}\n${l.code ? '[코드]\n' + l.code.src : ''}\n\n[질문] `;
+    const sys = `당신은 퀀트 투자를 배우는 한국어 초보자의 친절한 튜터입니다. 학생은 고등학교 수학도 많이 잊은 상태입니다. 고등학생에게 말하듯 비유로 시작하고, 전문용어나 기호를 쓰면 바로 뜻을 풀어 주세요. 쉬운 말로 6문장 안에서 답하고, 숫자 예시를 하나 드세요. 퀴즈 답을 물으면 답 대신 힌트를 주세요. 모르면 모른다고 하세요. 마크다운과 LaTeX 기호 없이 일반 글과 유니코드 수식으로 쓰세요. 투자 권유는 하지 마세요.\n\n[수업] ${l.t}\n${l.read.map(([h, x]) => h + ': ' + plain(x)).join('\n')}\n${l.proof ? '[유도: ' + l.proof.t + ']\n' + l.proof.s.map(s => s.f + ' : ' + s.x).join('\n') : ''}\n${l.code ? '[코드]\n' + l.code.src : ''}\n\n[질문] `;
     try { const h = mine.slice(-9, -1).map(({ role, content }) => ({ role, content })); while (h[0].role !== 'user') h.shift(); h[0] = { role: 'user', content: sys + h[0].content };
       const r = await sample(h, { cache: false, onText: ({ text }) => { a.content = text; if (chat === mine && $('#chat')) $('#chat').lastChild.textContent = text; } }); a.content = r.text;
     } catch (x) { if (x?.code === 'not_granted') { sample = null; if ($('#ask')) $('#ask').hidden = true; return; } mine.splice(-2, 2); if ($('#aq')) { $('#aq').value = live.ask = t; } mine.push({ role: 'assistant', content: x?.code === 'rate_limited' ? '지금은 질문이 많아 잠시 쉬어야 합니다. 조금 뒤에 다시 물어봐 주세요.' : '답을 받지 못했습니다. 질문을 다시 보내 주세요.' }); }
@@ -176,16 +181,16 @@ function notes(d) {
 /* 교과서 */
 function book(id) {
   const u = Q.book[id], all = Object.values(Q.book);
-  main.innerHTML = `<section class="band field slim"><div class="wrap"><h1>교과서</h1><p style="margin-top:12px">문제를 틀리면 옆에 펼쳐지는 단원 ${all.length}개를 모았습니다. 정의, 까닭, 예제, 흔한 실수, 연습의 순서입니다.</p></div></section><section class="band"><div class="wrap shelf${u ? ' has' : ''}"><nav aria-label="교과서 차례"><input type="text" id="bq" aria-label="단원 찾기" placeholder="찾기: 고유값, 이토, 듀레이션"><div id="bl"></div></nav><div id="bu">${u ? Study.unit(id, true) : `<p>왼쪽 차례에서 단원을 고르세요.</p>`}</div></div></section>`;
+  main.innerHTML = `<section class="band field slim"><div class="wrap"><h1>교과서</h1><p style="margin-top:12px">문제를 틀리면 옆에 펼쳐지는 단원 ${all.length}개를 모았습니다. 쉬운 말과 작은 숫자로 시작해 공식, 예제, 흔한 실수, 연습으로 이어집니다.</p></div></section><section class="band"><div class="wrap shelf${u ? ' has' : ''}"><nav aria-label="교과서 차례"><input type="text" id="bq" aria-label="단원 찾기" placeholder="찾기: 고유값, 이토, 듀레이션"><div id="bl"></div></nav><div id="bu">${u ? Study.unit(id, true) : `<p>왼쪽 차례에서 단원을 고르세요.</p>`}</div></div></section>`;
   const go = () => { const t = $('#bq').value.trim().toLowerCase(), hit = x => !t || (Q.book[x].t + Q.book[x].d + Q.book[x].m).toLowerCase().includes(t); $('#bl').innerHTML = Q.shelf.map(g => [g, g.l.filter(hit)]).filter(x => x[1].length).map(([g, l]) => `<h3>${esc(g.t)}</h3><ul>${l.map(x => `<li><a href="#book/${x}"${x === id ? ' aria-current="page"' : ''}>${esc(Q.book[x].t)}</a></li>`).join('')}</ul>`).join('') || '<p>맞는 단원이 없습니다. 다른 낱말로 찾아보세요.</p>'; };
   $('#bq').value = live.bq || ''; $('#bq').oninput = () => { live.bq = $('#bq').value; go(); }; go();
   const n = $('nav'), c = $('#bl [aria-current]'); if (c) n.scrollTop = c.offsetTop - 120;
 }
 /* 넓은 화면에서 수업 안을 오가는 막대 */
 function jump(l, i, nx) {
-  const pv = order[i - 1], at = [['실험', '.lab'], ['설명', '.read'], ['코드', '.step'], ['유도', '.proof'], ['종이 풀이', '.pencil'], ['문제', '#qs']].map(([t, s]) => [t, $(s)?.closest('section')]).filter(x => x[1]), n = document.createElement('nav');
+  const pv = order[i - 1], at = [['쉬운 설명', '.easy'], ...(l.base ? [['설명', '.read'], ['실험', '.lab']] : [['실험', '.lab'], ['설명', '.read:not(.deep .read)']]), ['코드', '.step'], ...(l.base ? [['차근차근', '.proof']] : [['더 깊이', '.deep']]), ['종이 풀이', '.pencil'], ['문제', '#qs']].map(([t, s]) => [t, $(s)?.closest('section')]).filter(x => x[1]), n = document.createElement('nav');
   n.className = 'jump'; n.setAttribute('aria-label', '수업 안에서 이동'); n.innerHTML = `<div class="wrap">${at.map(([t], k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}<span></span>${pv ? `<a href="#${pv.id}">이전 수업</a>` : ''}${nx ? `<a href="#${nx.id}">다음 수업</a>` : ''}</div>`;
-  main.firstElementChild.after(n); const bs = [...n.querySelectorAll('button')]; bs.forEach((b, k) => b.onclick = () => at[k][1].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }));
+  main.firstElementChild.after(n); const bs = [...n.querySelectorAll('button')]; bs.forEach((b, k) => b.onclick = () => { const d = at[k][1].querySelector('.deep'); if (d) d.open = true; at[k][1].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
   const sy = () => { if (!n.isConnected) { removeEventListener('scroll', sy); return; } let k = -1; at.forEach(([, s], j) => { if (s.getBoundingClientRect().top < innerHeight * .35) k = j; }); bs.forEach((b, j) => j === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
   addEventListener('scroll', sy, { passive: true }); sy();
 }
